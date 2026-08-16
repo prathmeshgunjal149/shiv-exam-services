@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shiv Exam Services - Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>Shiv Exam Services</h1>
+    </header>
+
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Welcome Card -->
+        <section class="welcome-card">
+
+            <div>
+                <h2 id="welcomeMessage">
+                    Welcome Student!
+                </h2>
+
+                <p>
+                    Welcome to your Student Dashboard.
+                </p>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+
+        </section>
+
+
+        <!-- Available Exams -->
+        <section class="exam-section">
+
+            <h2>Available Exams</h2>
+
+            <div id="examContainer" class="exam-container">
+
+                <p>Loading exams...</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        // Get student name
+        const studentName = localStorage.getItem("studentName");
+
+        if (studentName) {
+
+            document.getElementById("welcomeMessage").innerText =
+                "Welcome, " + studentName + "!";
+
+        } else {
+
+            document.getElementById("welcomeMessage").innerText =
+                "Welcome Student!";
+
+        }
+
+
+        // Load exams
+        async function loadExams() {
+
+            const examContainer =
+                document.getElementById("examContainer");
+
+            try {
+
+                const response =
+                    await fetch("/api/exams");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load exams");
+                }
+
+                const exams =
+                    await response.json();
+
+                examContainer.innerHTML = "";
+
+
+                // No exams
+                if (exams.length === 0) {
+
+                    examContainer.innerHTML =
+                        "<p>No exams available.</p>";
+
+                    return;
+                }
+
+
+                // Display exams
+                exams.forEach(exam => {
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className = "exam-card";
+
+                    card.innerHTML = `
+
+                        <h3>${exam.title}</h3>
+
+                        <p class="description">
+                            ${exam.description || "Online Examination"}
+                        </p>
+
+                        <p>
+                            <strong>Duration:</strong>
+                            ${exam.duration} minutes
+                        </p>
+
+                        <button
+                            class="start-btn"
+                            onclick="startExam(${exam.id})">
+
+                            Start Exam
+
+                        </button>
+                    `;
+
+                    examContainer.appendChild(card);
+
+                });
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                examContainer.innerHTML =
+                    "<p class='error'>Unable to load exams.</p>";
+
+            }
+        }
+
+
+        // Start Exam
+        function startExam(examId) {
+
+            window.location.href =
+                "/exam.html?examId=" + examId;
+
+        }
+
+
+        // Logout
+        function logout() {
+
+            localStorage.removeItem("studentName");
+
+            window.location.href =
+                "/login.html";
+        }
+
+
+        // Load exams when page opens
+        loadExams();
+
+    </script>
+
+</body>
+
+</html>
