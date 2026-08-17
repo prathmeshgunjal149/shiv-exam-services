@@ -399,7 +399,7 @@
         // SUBMIT EXAM
         // =====================================
 
-        function submitExam() {
+        async function submitExam() {
 
 
             // Stop timer
@@ -459,10 +459,18 @@
 
 
 
-            // GO TO RESULT
-
-            window.location.href =
-                "/result.html";
+            try {
+                const response = await fetch("/api/results", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ examId: Number(examId), studentId: Number(localStorage.getItem("userId")), score: score, totalQuestions: questions.length })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || "Could not save result");
+                window.location.href = "/result.html?resultId=" + result.id;
+            } catch (error) {
+                alert(error.message || "Could not submit exam. Please try again.");
+            }
 
         }
 

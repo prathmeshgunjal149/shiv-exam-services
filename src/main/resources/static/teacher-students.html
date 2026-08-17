@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | ShivExam</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .page { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .intro, .student-card { background: #fff; border-radius: 14px; box-shadow: 0 5px 18px rgba(0,0,0,.09); }
+        .intro { padding: 28px; margin-bottom: 24px; display:flex; justify-content:space-between; align-items:center; gap:18px; }
+        .student-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; }
+        .student-card { padding:22px; border-left:5px solid #244394; }
+        .student-card h3 { color:#244394; margin-bottom:8px; }
+        .student-card p { margin:6px 0; color:#475569; }
+        .assigned { background:#eef7f0; color:#16803c; padding:10px; border-radius:8px; margin:14px 0; font-size:14px; }
+        .unassigned { background:#fff7ed; color:#9a3412; padding:10px; border-radius:8px; margin:14px 0; font-size:14px; }
+        .assign-row { display:flex; gap:10px; margin-top:14px; }
+        .assign-row select { flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:7px; }
+        .assign-row button { border:0; background:#244394; color:white; padding:10px 14px; border-radius:7px; font-weight:bold; cursor:pointer; }
+        #message { margin-top:14px; font-weight:bold; }
+        @media(max-width:600px){.intro{align-items:flex-start;flex-direction:column}.assign-row{flex-direction:column}}
+    </style>
+</head>
+<body>
+    <header class="header"><h1>Student Management</h1></header>
+    <main class="page">
+        <section class="intro">
+            <div><h2>My students</h2><p>View registered students and assign one of your exams.</p></div>
+            <a href="/teacher-dashboard.html">Back to dashboard</a>
+        </section>
+        <p id="message"></p>
+        <div id="studentList" class="student-list">Loading students…</div>
+    </main>
+    <script>
+        const teacherId = localStorage.getItem('userId');
+        const list = document.getElementById('studentList');
+        let exams = [];
+        const esc = value => { const div = document.createElement('div'); div.textContent = value || ''; return div.innerHTML; };
+
+        async function loadStudents() {
+            if (!teacherId || localStorage.getItem('userRole') !== 'TEACHER') { location.href = '/login.html'; return; }
+            const [studentResponse, examResponse] = await Promise.all([
+                fetch('/api/students'), fetch('/api/exams?teacherId=' + teacherId)
+            ]);
+            if (!studentResponse.ok || !examResponse.ok) throw new Error('Could not load students.');
+            const students = await studentResponse.json();
+            exams = await examResponse.json();
+            const assignmentLists = await Promise.all(students.map(student => fetch('/api/assignments?studentId=' + student.id).then(response => response.ok ? response.json() : [])));
+            const examNames = Object.fromEntries(exams.map(exam => [exam.id, exam.title]));
+            if (!students.length) { list.innerHTML = '<p>No students have registered yet.</p>'; return; }
+            const options = exams.length ? '<option value="">Select an exam</option>' + exams.map(exam => `<option value="${exam.id}">${esc(exam.title)}</option>`).join('') : '<option value="">Create an exam first</option>';
+            list.innerHTML = students.map((student, index) => {
+                const assigned = assignmentLists[index].filter(item => examNames[item.examId]);
+                const status = assigned.length
+                    ? `<div class="assigned">Assigned: ${assigned.map(item => esc(examNames[item.examId])).join(', ')}</div>`
+                    : '<div class="unassigned">No exams from you assigned yet.</div>';
+                return `<article class="student-card"><h3>${esc(student.name)}</h3><p>${esc(student.email)}</p><p>Mobile: ${esc(student.mobile || 'Not provided')}</p>${status}<div class="assign-row"><select id="exam-${student.id}" ${exams.length ? '' : 'disabled'}>${options}</select><button onclick="assignExam(${student.id})" ${exams.length ? '' : 'disabled'}>Assign exam</button></div></article>`;
+            }).join('');
+        }
+
+        async function assignExam(studentId) {
+            const examId = document.getElementById('exam-' + studentId).value;
+            const message = document.getElementById('message');
+            if (!examId) { message.style.color = '#b91c1c'; message.innerText = 'Select an exam first.'; return; }
+            const response = await fetch('/api/assignments', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({examId:Number(examId), studentId:studentId}) });
+            if (!response.ok) { message.style.color = '#b91c1c'; message.innerText = 'This exam is already assigned or could not be assigned.'; return; }
+            message.style.color = '#16803c'; message.innerText = 'Exam assigned successfully.';
+            loadStudents();
+        }
+
+        loadStudents().catch(error => { list.innerHTML = '<p class="error">' + esc(error.message) + '</p>'; });
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Questions | ShivExam</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f7fb; color: #1e293b; }
+        .navbar { min-height: 70px; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; color: white; background: linear-gradient(135deg, #1e3c72, #2a5298); }
+        .logo { font-size: 24px; font-weight: bold; }
+        .container { max-width: 1050px; margin: auto; padding: 36px 24px; }
+        .panel, .question-card { background: white; padding: 28px; margin-bottom: 26px; border-radius: 14px; box-shadow: 0 5px 18px rgba(15,23,42,.08); }
+        h1, h2, h3, p { margin-top: 0; }
+        .muted { color: #64748b; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .full-width { grid-column: 1 / -1; }
+        label { display: block; margin-bottom: 7px; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+        textarea { min-height: 90px; resize: vertical; }
+        button, .back-btn { display: inline-block; border: none; border-radius: 8px; padding: 11px 16px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; }
+        .primary { color: white; background: #1e3c72; }
+        .secondary, .back-btn { color: #1e3c72; background: #e8eef9; }
+        .actions { display: flex; gap: 12px; margin-top: 18px; }
+        #message { min-height: 20px; margin: 14px 0 0; font-weight: bold; }
+        .success { color: #15803d; } .error { color: #b91c1c; }
+        .question-card { border-left: 5px solid #2a5298; }
+        .question-card h3 { line-height: 1.45; }
+        .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; color: #475569; }
+        .correct { color: #15803d; font-weight: bold; margin-top: 14px; }
+        .empty { background: #eff6ff; padding: 22px; border-radius: 10px; color: #475569; }
+        @media (max-width: 650px) { .navbar { padding: 14px 18px; } .container { padding: 24px 16px; } .form-grid, .options { grid-template-columns: 1fr; } .full-width { grid-column: auto; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">📝 ShivExam</div>
+        <a class="back-btn" href="/teacher-dashboard.html">← Dashboard</a>
+    </nav>
+
+    <main class="container">
+        <h1>Manage Questions</h1>
+        <p class="muted">Choose an exam, add a multiple-choice question, and view its existing questions.</p>
+
+        <section class="panel">
+            <label for="examSelect">Exam</label>
+            <select id="examSelect" required>
+                <option value="">Loading exams...</option>
+            </select>
+        </section>
+
+        <section class="panel">
+            <h2>➕ Add Question</h2>
+            <form id="questionForm">
+                <div class="form-grid">
+                    <div class="full-width">
+                        <label for="questionText">Question</label>
+                        <textarea id="questionText" required placeholder="Enter the question"></textarea>
+                    </div>
+                    <div><label for="optionA">Option A</label><input id="optionA" required></div>
+                    <div><label for="optionB">Option B</label><input id="optionB" required></div>
+                    <div><label for="optionC">Option C</label><input id="optionC" required></div>
+                    <div><label for="optionD">Option D</label><input id="optionD" required></div>
+                    <div>
+                        <label for="correctAnswer">Correct Answer</label>
+                        <select id="correctAnswer" required>
+                            <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="primary" type="submit">Save Question</button>
+                    <button class="secondary" type="reset">Clear</button>
+                </div>
+                <p id="message"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Questions (<span id="questionCount">0</span>)</h2>
+            <div id="questionList"><p class="muted">Select an exam to load questions.</p></div>
+        </section>
+    </main>
+
+    <script>
+        const requestedExamId = new URLSearchParams(window.location.search).get("examId");
+        const examSelect = document.getElementById("examSelect");
+
+        function escapeHtml(value) {
+            const element = document.createElement("div");
+            element.innerText = value == null ? "" : value;
+            return element.innerHTML;
+        }
+
+        function setMessage(text, type) {
+            const message = document.getElementById("message");
+            message.innerText = text;
+            message.className = type;
+        }
+
+        async function loadExamOptions() {
+            try {
+                const response = await fetch("/api/exams");
+                if (!response.ok) throw new Error("Unable to load exams.");
+                const exams = await response.json();
+
+                examSelect.innerHTML = '<option value="">-- Select an exam --</option>' + exams.map(function (exam) {
+                    return '<option value="' + exam.id + '">' + escapeHtml(exam.title) + ' (ID: ' + exam.id + ')</option>';
+                }).join("");
+
+                if (requestedExamId && Array.from(examSelect.options).some(function (option) { return option.value === requestedExamId; })) {
+                    examSelect.value = requestedExamId;
+                }
+
+                if (examSelect.value) loadQuestions();
+            } catch (error) {
+                examSelect.innerHTML = '<option value="">Unable to load exams</option>';
+                setMessage(error.message, "error");
+            }
+        }
+
+        async function loadQuestions() {
+            const examId = examSelect.value;
+            const questionList = document.getElementById("questionList");
+
+            if (!examId) {
+                document.getElementById("questionCount").innerText = "0";
+                questionList.innerHTML = '<p class="muted">Select an exam to load questions.</p>';
+                return;
+            }
+
+            questionList.innerHTML = '<p class="muted">Loading questions...</p>';
+            try {
+                const response = await fetch("/api/questions?examId=" + examId);
+                if (!response.ok) throw new Error("Unable to load questions.");
+                const questions = await response.json();
+                document.getElementById("questionCount").innerText = questions.length;
+
+                if (questions.length === 0) {
+                    questionList.innerHTML = '<div class="empty">No questions for this exam yet. Add the first one above.</div>';
+                    return;
+                }
+
+                questionList.innerHTML = questions.map(function (question, index) {
+                    return '<article class="question-card"><h3>Q' + (index + 1) + '. ' + escapeHtml(question.questionText) + '</h3><div class="options"><div>A. ' + escapeHtml(question.optionA) + '</div><div>B. ' + escapeHtml(question.optionB) + '</div><div>C. ' + escapeHtml(question.optionC) + '</div><div>D. ' + escapeHtml(question.optionD) + '</div></div><p class="correct">Correct answer: ' + escapeHtml(question.correctAnswer) + '</p></article>';
+                }).join("");
+            } catch (error) {
+                questionList.innerHTML = '<div class="empty error">' + escapeHtml(error.message) + '</div>';
+            }
+        }
+
+        examSelect.addEventListener("change", loadQuestions);
+
+        document.getElementById("questionForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (!examSelect.value) {
+                setMessage("Please select an exam first.", "error");
+                return;
+            }
+
+            const body = {
+                questionText: document.getElementById("questionText").value.trim(),
+                optionA: document.getElementById("optionA").value.trim(),
+                optionB: document.getElementById("optionB").value.trim(),
+                optionC: document.getElementById("optionC").value.trim(),
+                optionD: document.getElementById("optionD").value.trim(),
+                correctAnswer: document.getElementById("correctAnswer").value,
+                examId: Number(examSelect.value)
+            };
+
+            setMessage("Saving question...", "");
+            try {
+                const response = await fetch("/api/questions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                if (!response.ok) throw new Error("Question could not be saved.");
+                event.target.reset();
+                setMessage("✅ Question added successfully!", "success");
+                loadQuestions();
+            } catch (error) {
+                setMessage(error.message, "error");
+            }
+        });
+
+        loadExamOptions();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>ShivExam - Teacher Dashboard</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+
+        /* ==============================
+           NAVBAR
+        ============================== */
+
+        .navbar {
+
+            height: 70px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1e3c72,
+                    #2a5298
+                );
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 35px;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.15);
+        }
+
+
+        .logo {
+
+            font-size: 25px;
+
+            font-weight: bold;
+        }
+
+
+        .teacher-info {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+        }
+
+
+        .teacher-name {
+
+            font-size: 17px;
+
+            font-weight: bold;
+        }
+
+
+        .teacher-avatar {
+
+            width: 42px;
+
+            height: 42px;
+
+            border-radius: 50%;
+
+            background: white;
+
+            color: #1e3c72;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-size: 22px;
+        }
+
+
+        .logout-btn {
+
+            background: #ff4757;
+
+            border: none;
+
+            color: white;
+
+            padding: 10px 18px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+
+        .logout-btn:hover {
+
+            background: #e63946;
+
+            transform: translateY(-2px);
+        }
+
+
+
+        /* ==============================
+           MAIN CONTAINER
+        ============================== */
+
+        .container {
+
+            padding: 40px;
+
+            max-width: 1400px;
+
+            margin: auto;
+        }
+
+
+
+        /* ==============================
+           WELCOME
+        ============================== */
+
+        .welcome {
+
+            margin-bottom: 30px;
+        }
+
+
+        .welcome h1 {
+
+            font-size: 36px;
+
+            color: #1e293b;
+
+            margin-bottom: 8px;
+        }
+
+
+        .welcome h1 span {
+
+            color: #1e3c72;
+        }
+
+
+        .welcome p {
+
+            color: #64748b;
+
+            font-size: 17px;
+        }
+
+
+
+        /* ==============================
+           STATISTICS CARDS
+        ============================== */
+
+        .cards {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 25px;
+
+            margin-bottom: 40px;
+        }
+
+
+        .card {
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0,0,0,0.08);
+
+            transition: 0.3s;
+        }
+
+
+        .card:hover {
+
+            transform: translateY(-5px);
+
+            box-shadow:
+                0 10px 25px
+                rgba(0,0,0,0.12);
+        }
+
+
+        .card-icon {
+
+            font-size: 35px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .card h2 {
+
+            font-size: 32px;
+
+            color: #1e3c72;
+
+            margin-bottom: 5px;
+        }
+
+
+        .card p {
+
+            color: #64748b;
+
+            font-size: 15px;
+        }
+
+
+
+        /* ==============================
+           CREATE EXAM SECTION
+        ============================== */
+
+        .create-exam-section {
+
+            margin-bottom: 35px;
+        }
+
+
+        .create-exam-card {
+
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0,0,0,0.08);
+        }
+
+
+        .create-exam-card h2 {
+
+            color: #1e3c72;
+
+            margin-bottom: 8px;
+
+            font-size: 25px;
+        }
+
+
+        .create-exam-card > p {
+
+            color: #64748b;
+
+            margin-bottom: 25px;
+        }
+
+
+        .form-group {
+
+            margin-bottom: 20px;
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-weight: bold;
+
+            color: #334155;
+        }
+
+
+        .form-group input,
+
+        .form-group textarea {
+
+            width: 100%;
+
+            padding: 13px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+
+            outline: none;
+
+            transition: 0.3s;
+        }
+
+
+        .form-group input:focus,
+
+        .form-group textarea:focus {
+
+            border-color: #2a5298;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(42,82,152,0.1);
+        }
+
+
+        .form-group textarea {
+
+            min-height: 110px;
+
+            resize: vertical;
+        }
+
+
+        .form-buttons {
+
+            display: flex;
+
+            gap: 12px;
+        }
+
+
+        .create-btn,
+
+        .cancel-btn {
+
+            border: none;
+
+            padding: 12px 22px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: bold;
+        }
+
+
+        .create-btn {
+
+            background: #1e3c72;
+        }
+
+
+        .create-btn:hover {
+
+            background: #16315f;
+        }
+
+
+        .cancel-btn {
+
+            background: #64748b;
+        }
+
+
+        .cancel-btn:hover {
+
+            background: #475569;
+        }
+
+
+        #examMessage {
+
+            margin-top: 18px;
+
+            font-weight: bold;
+        }
+
+        /* ==============================
+           MY EXAMS
+        ============================== */
+        .my-exams-section {
+            margin-bottom: 35px;
+        }
+
+        .exam-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .teacher-exam-card {
+            background: white;
+            padding: 24px;
+            border-radius: 15px;
+            border-left: 5px solid #2a5298;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .teacher-exam-card h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .teacher-exam-card p {
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .exam-details {
+            margin: 16px 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .manage-question-btn, .refresh-btn {
+            background: #1e3c72;
+            border: none;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty-exams {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 10px;
+            color: #475569;
+        }
+
+
+
+        /* ==============================
+           QUICK ACTIONS
+        ============================== */
+
+        .section-title {
+
+            margin-bottom: 20px;
+
+            color: #1e293b;
+
+            font-size: 27px;
+        }
+
+
+        .actions {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 25px;
+        }
+
+
+        .action-card {
+
+            background: white;
+
+            padding: 28px;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0,0,0,0.08);
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+
+        .action-card:hover {
+
+            transform: translateY(-6px);
+
+            box-shadow:
+                0 12px 28px
+                rgba(0,0,0,0.13);
+        }
+
+
+        .icon {
+
+            font-size: 38px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .action-card h3 {
+
+            margin-bottom: 9px;
+
+            color: #1e3c72;
+
+            font-size: 20px;
+        }
+
+
+        .action-card p {
+
+            color: #64748b;
+
+            line-height: 1.6;
+
+            font-size: 14px;
+        }
+
+
+
+        /* ==============================
+           RESPONSIVE
+        ============================== */
+
+        @media (max-width: 1000px) {
+
+            .cards {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .actions {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .exam-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+
+
+        @media (max-width: 700px) {
+
+            .navbar {
+
+                padding: 0 15px;
+            }
+
+
+            .container {
+
+                padding: 20px;
+            }
+
+
+            .teacher-name {
+
+                display: none;
+            }
+
+
+            .cards {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .actions {
+
+                grid-template-columns: 1fr;
+            }
+
+            .exam-list {
+                grid-template-columns: 1fr;
+            }
+
+
+            .welcome h1 {
+
+                font-size: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =================================
+         NAVBAR
+    ================================== -->
+
+    <nav class="navbar">
+
+
+        <div class="logo">
+
+            📝 ShivExam
+
+        </div>
+
+
+        <div class="teacher-info">
+
+
+            <span
+                class="teacher-name"
+                id="teacherName">
+
+                Teacher
+
+            </span>
+
+
+            <div class="teacher-avatar">
+
+                👨‍🏫
+
+            </div>
+
+
+            <button
+                class="logout-btn"
+                onclick="logout()">
+
+                Logout
+
+            </button>
+
+
+        </div>
+
+
+    </nav>
+
+
+
+    <!-- =================================
+         MAIN CONTAINER
+    ================================== -->
+
+    <div class="container">
+
+
+        <!-- WELCOME -->
+
+        <div class="welcome">
+
+            <h1>
+
+                Welcome,
+                <span id="welcomeName">
+                    Teacher
+                </span>
+
+                👋
+
+            </h1>
+
+
+            <p>
+
+                Manage your exams, questions
+                and students from here.
+
+            </p>
+
+        </div>
+
+
+        <!-- =================================
+             MY EXAMS
+        ================================== -->
+
+        <div class="my-exams-section" id="myExamsSection">
+
+            <h2 class="section-title">
+                My Exams
+            </h2>
+
+            <p style="color: #64748b; margin-bottom: 18px;">
+                Select an exam to add and view its questions.
+            </p>
+
+            <button class="refresh-btn" type="button" onclick="loadExams()" style="margin-bottom: 20px;">
+                Refresh Exams
+            </button>
+
+            <div class="exam-list" id="examList">
+                Loading exams...
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================
+             STATISTICS
+        ================================== -->
+
+        <div class="cards">
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📚
+                </div>
+
+                <h2 id="examCount">
+                    0
+                </h2>
+
+                <p>
+                    Total Exams
+                </p>
+
+            </div>
+
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    ❓
+                </div>
+
+                <h2 id="questionCount">
+                    0
+                </h2>
+
+                <p>
+                    Total Questions
+                </p>
+
+            </div>
+
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    👨‍🎓
+                </div>
+
+                <h2 id="studentCount">
+                    0
+                </h2>
+
+                <p>
+                    Total Students
+                </p>
+
+            </div>
+
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📊
+                </div>
+
+                <h2 id="resultCount">
+                    0
+                </h2>
+
+                <p>
+                    Results
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================
+             CREATE EXAM FORM
+        ================================== -->
+
+        <div
+            id="createExamSection"
+            class="create-exam-section"
+            style="display: none;">
+
+
+            <div class="create-exam-card">
+
+
+                <h2>
+                    ➕ Create New Exam
+                </h2>
+
+
+                <p>
+                    Create an examination for your students.
+                </p>
+
+
+
+                <form id="createExamForm">
+
+
+                    <!-- TITLE -->
+
+                    <div class="form-group">
+
+                        <label for="examTitle">
+                            Exam Title
+                        </label>
+
+
+                        <input
+                            type="text"
+                            id="examTitle"
+                            placeholder="Enter exam title"
+                            required>
+
+                    </div>
+
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-group">
+
+                        <label for="examDescription">
+                            Description
+                        </label>
+
+
+                        <textarea
+                            id="examDescription"
+                            placeholder="Enter exam description"
+                            required></textarea>
+
+                    </div>
+
+
+
+                    <!-- DURATION -->
+
+                    <div class="form-group">
+
+                        <label for="examDuration">
+                            Duration (Minutes)
+                        </label>
+
+
+                        <input
+                            type="number"
+                            id="examDuration"
+                            placeholder="30"
+                            min="1"
+                            required>
+
+                    </div>
+
+
+
+                    <!-- SUBJECT ID -->
+
+                    <div class="form-group">
+
+                        <label for="subjectId">
+                            Subject ID
+                        </label>
+
+
+                        <input
+                            type="number"
+                            id="subjectId"
+                            placeholder="Enter subject ID"
+                            min="1"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="passPercentage">
+                            Pass Percentage
+                        </label>
+
+                        <input
+                            type="number"
+                            id="passPercentage"
+                            value="40"
+                            min="0"
+                            max="100"
+                            required>
+
+                    </div>
+
+
+
+                    <!-- BUTTONS -->
+
+                    <div class="form-buttons">
+
+
+                        <button
+                            type="submit"
+                            class="create-btn">
+
+                            Create Exam
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="cancel-btn"
+                            onclick="closeCreateExam()">
+
+                            Cancel
+
+                        </button>
+
+
+                    </div>
+
+
+                </form>
+
+
+
+                <p id="examMessage"></p>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================
+             QUICK ACTIONS
+        ================================== -->
+
+        <h2 class="section-title">
+
+            Quick Actions
+
+        </h2>
+
+
+
+        <div class="actions">
+
+
+            <!-- CREATE EXAM -->
+
+            <div
+                class="action-card"
+                onclick="createExam()">
+
+
+                <div class="icon">
+                    ➕
+                </div>
+
+
+                <h3>
+                    Create Exam
+                </h3>
+
+
+                <p>
+
+                    Create a new examination
+                    and configure subject,
+                    duration and questions.
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- QUESTIONS -->
+
+            <div
+                class="action-card"
+                onclick="manageQuestions()">
+
+
+                <div class="icon">
+                    📝
+                </div>
+
+
+                <h3>
+                    Manage Questions
+                </h3>
+
+
+                <p>
+
+                    Add, edit and delete
+                    questions from your
+                    examinations.
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- EXAMS -->
+
+            <div
+                class="action-card"
+                onclick="viewExams()">
+
+
+                <div class="icon">
+                    📚
+                </div>
+
+
+                <h3>
+                    My Exams
+                </h3>
+
+
+                <p>
+
+                    View and manage all
+                    examinations created
+                    by you.
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- STUDENTS -->
+
+            <div
+                class="action-card"
+                onclick="viewStudents()">
+
+
+                <div class="icon">
+                    👨‍🎓
+                </div>
+
+
+                <h3>
+                    Students
+                </h3>
+
+
+                <p>
+
+                    View students and monitor
+                    their examination activity.
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- RESULTS -->
+
+            <div
+                class="action-card"
+                onclick="viewResults()">
+
+
+                <div class="icon">
+                    📊
+                </div>
+
+
+                <h3>
+                    View Results
+                </h3>
+
+
+                <p>
+
+                    Check examination results
+                    and student performance.
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- SUBJECTS -->
+
+            <div
+                class="action-card"
+                onclick="manageSubjects()">
+
+
+                <div class="icon">
+                    📖
+                </div>
+
+
+                <h3>
+                    Subjects
+                </h3>
+
+
+                <p>
+
+                    Manage subjects available
+                    for your examinations.
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =================================
+         JAVASCRIPT
+    ================================== -->
+
+    <script>
+
+
+        /* =================================
+           LOAD TEACHER NAME
+        ================================== */
+
+
+        const teacherName =
+            localStorage.getItem(
+                "teacherName"
+            );
+
+
+        if (teacherName) {
+
+
+            document
+                .getElementById("teacherName")
+                .innerText = teacherName;
+
+
+            document
+                .getElementById("welcomeName")
+                .innerText = teacherName;
+
+        }
+
+
+
+        /* =================================
+           CREATE EXAM SECTION
+        ================================== */
+
+
+        function createExam() {
+
+
+            document
+                .getElementById(
+                    "createExamSection"
+                )
+                .style.display = "block";
+
+
+            document
+                .getElementById(
+                    "createExamSection"
+                )
+                .scrollIntoView({
+
+                    behavior: "smooth"
+
+                });
+
+        }
+
+
+
+        /* =================================
+           CLOSE CREATE EXAM
+        ================================== */
+
+
+        function closeCreateExam() {
+
+
+            document
+                .getElementById(
+                    "createExamSection"
+                )
+                .style.display = "none";
+
+
+            document
+                .getElementById(
+                    "createExamForm"
+                )
+                .reset();
+
+
+            document
+                .getElementById(
+                    "examMessage"
+                )
+                .innerText = "";
+
+        }
+
+
+
+        /* =================================
+           CREATE EXAM API
+        ================================== */
+
+
+        document
+            .getElementById(
+                "createExamForm"
+            )
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+
+                    event.preventDefault();
+
+
+                    const title =
+                        document
+                            .getElementById(
+                                "examTitle"
+                            )
+                            .value
+                            .trim();
+
+
+                    const description =
+                        document
+                            .getElementById(
+                                "examDescription"
+                            )
+                            .value
+                            .trim();
+
+
+                    const duration =
+                        parseInt(
+                            document
+                                .getElementById(
+                                    "examDuration"
+                                )
+                                .value
+                        );
+
+
+                    const subjectId =
+                        parseInt(
+                            document
+                                .getElementById(
+                                    "subjectId"
+                                )
+                                .value
+                        );
+
+                    const passPercentage = parseInt(document.getElementById("passPercentage").value);
+
+
+                    const message =
+                        document
+                            .getElementById(
+                                "examMessage"
+                            );
+
+
+                    message.innerText =
+                        "Creating exam...";
+
+
+                    try {
+
+
+                        const response =
+                            await fetch(
+                                "/api/exams",
+                                {
+
+                                    method: "POST",
+
+                                    headers: {
+
+                                        "Content-Type":
+                                            "application/json"
+
+                                    },
+
+                                    body:
+                                        JSON.stringify({
+
+                                            title:
+                                                title,
+
+                                            description:
+                                                description,
+
+                                            duration:
+                                                duration,
+
+                                            subjectId:
+                                                subjectId,
+
+                                            teacherId:
+                                                Number(localStorage.getItem("userId")),
+
+                                            passPercentage:
+                                                passPercentage
+
+                                        })
+
+                                }
+                            );
+
+
+                        if (!response.ok) {
+
+
+                            const errorText =
+                                await response.text();
+
+
+                            throw new Error(
+                                errorText ||
+                                "Failed to create exam"
+                            );
+
+                        }
+
+
+                        const exam =
+                            await response.json();
+
+
+                        console.log(
+                            "Created Exam:",
+                            exam
+                        );
+
+
+                        message.innerText =
+                            "✅ Exam created successfully!";
+
+                        loadExams();
+
+
+                        /*
+                         * Increase exam count
+                         */
+
+                        const currentCount =
+                            parseInt(
+                                document
+                                    .getElementById(
+                                        "examCount"
+                                    )
+                                    .innerText
+                            );
+
+
+                        document
+                            .getElementById(
+                                "examCount"
+                            )
+                            .innerText =
+                                currentCount + 1;
+
+
+                        /*
+                         * Clear form
+                         */
+
+                        document
+                            .getElementById(
+                                "createExamForm"
+                            )
+                            .reset();
+
+
+                    }
+
+
+                    catch(error) {
+
+
+                        console.error(
+                            "Create Exam Error:",
+                            error
+                        );
+
+
+                        message.innerText =
+                            "❌ Unable to create exam.";
+
+                    }
+
+
+                }
+            );
+
+
+
+        /* =================================
+           MANAGE QUESTIONS
+        ================================== */
+
+
+        function manageQuestions() {
+
+            window.location.href =
+                "/manage-questions.html";
+
+        }
+
+
+
+        /* =================================
+           VIEW EXAMS
+        ================================== */
+
+
+        function viewExams() {
+
+            document
+                .getElementById("myExamsSection")
+                .scrollIntoView({ behavior: "smooth" });
+
+        }
+
+
+
+        /* =================================
+           STUDENTS
+        ================================== */
+
+
+        function viewStudents() {
+            window.location.href = "/teacher-students.html";
+
+        }
+
+
+
+        /* =================================
+           RESULTS
+        ================================== */
+
+
+        function viewResults() {
+
+            window.location.href =
+                "/teacher-results.html";
+
+        }
+
+
+
+        /* =================================
+           SUBJECTS
+        ================================== */
+
+
+        function manageSubjects() {
+            window.location.href = "/subjects.html";
+
+        }
+
+
+
+        /* =================================
+           LOGOUT
+        ================================== */
+
+
+        function logout() {
+
+
+            localStorage.removeItem(
+                "teacherName"
+            );
+
+
+            localStorage.removeItem(
+                "userName"
+            );
+
+
+            localStorage.removeItem(
+                "userId"
+            );
+
+
+            localStorage.removeItem(
+                "userRole"
+            );
+
+
+            localStorage.removeItem(
+                "token"
+            );
+
+
+            window.location.href =
+                "/login.html";
+
+        }
+
+
+        /* =================================
+           LOAD CREATED EXAMS
+        ================================== */
+
+        function escapeHtml(value) {
+
+            const element = document.createElement("div");
+
+            element.innerText = value == null ? "" : value;
+
+            return element.innerHTML;
+
+        }
+
+
+        async function loadExams() {
+
+            const examList =
+                document.getElementById("examList");
+
+            examList.innerHTML = "Loading exams...";
+
+            try {
+
+                const teacherId = localStorage.getItem("userId");
+                const response = await fetch("/api/exams?teacherId=" + teacherId);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load exams.");
+                }
+
+                const exams = await response.json();
+
+                document
+                    .getElementById("examCount")
+                    .innerText = exams.length;
+
+                if (exams.length === 0) {
+
+                    examList.innerHTML =
+                        '<div class="empty-exams">No exams created yet. Create your first exam above.</div>';
+
+                    return;
+                }
+
+                examList.innerHTML = exams.map(function (exam) {
+
+                    return `
+                        <div class="teacher-exam-card">
+                            <h3>${escapeHtml(exam.title)}</h3>
+                            <p>${escapeHtml(exam.description)}</p>
+                            <div class="exam-details">
+                                ⏱ ${exam.duration} minutes<br>
+                                📖 Subject ID: ${exam.subjectId}
+                            </div>
+                            <button
+                                class="manage-question-btn"
+                                type="button"
+                                onclick="openQuestionManager(${exam.id})">
+                                Add / View Questions
+                            </button>
+                            <button
+                                class="manage-question-btn"
+                                type="button"
+                                onclick="assignExam(${exam.id})"
+                                style="margin-left: 8px;">
+                                Assign Students
+                            </button>
+                        </div>`;
+
+                }).join("");
+
+                loadQuestionCount(exams);
+
+            }
+
+            catch (error) {
+
+                console.error("Exam loading error:", error);
+
+                examList.innerHTML =
+                    '<div class="empty-exams">Unable to load exams. Please refresh the page.</div>';
+
+            }
+
+        }
+
+
+        async function loadQuestionCount(exams) {
+
+            const responses = await Promise.all(
+                exams.map(function (exam) {
+                    return fetch("/api/questions?examId=" + exam.id)
+                        .then(function (response) {
+                            return response.ok ? response.json() : [];
+                        })
+                        .catch(function () {
+                            return [];
+                        });
+                })
+            );
+
+            const total = responses.reduce(function (count, questions) {
+                return count + questions.length;
+            }, 0);
+
+            document
+                .getElementById("questionCount")
+                .innerText = total;
+
+        }
+
+
+        function openQuestionManager(examId) {
+
+            window.location.href =
+                "/manage-questions.html?examId=" + examId;
+
+        }
+
+        function assignExam(examId) {
+            window.location.href = "/assign-exam.html?examId=" + examId;
+        }
+
+
+        loadExams();
+
+
+    </script>
+
+
+</body>
+
+</html>

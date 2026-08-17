@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.shivexam.shivexamservices.entity.Exam;
 import com.shivexam.shivexamservices.service.ExamService;
@@ -27,7 +29,12 @@ public class ExamController {
     }
 
     @GetMapping
-    public List<Exam> getAllExams() {
-        return examService.getAllExams();
+    public List<Exam> getAllExams(@RequestParam(required = false) Long teacherId) {
+        return teacherId == null ? examService.getAllExams() : examService.getExamsByTeacherId(teacherId);
+    }
+
+    @GetMapping("/{id}")
+    public Exam getExam(@PathVariable Long id) {
+        return examService.getExam(id);
     }
 }

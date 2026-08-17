@@ -2,6 +2,7 @@ package com.shivexam.shivexamservices.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 import com.shivexam.shivexamservices.entity.Student;
 import com.shivexam.shivexamservices.repository.StudentRepository;
@@ -44,4 +45,8 @@ public class StudentService {
 
     return student;
 }
+
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
+    }
 }

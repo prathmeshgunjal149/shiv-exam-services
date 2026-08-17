@@ -47,6 +47,7 @@
                 </p>
 
             </div>
+            <p id="status" class="result-message"></p>
 
 
             <button
@@ -64,8 +65,8 @@
 
     <script>
 
-        const score =
-            localStorage.getItem("examScore");
+        const resultId = new URLSearchParams(window.location.search).get("resultId");
+        const score = localStorage.getItem("examScore");
 
         const total =
             localStorage.getItem("totalQuestions");
@@ -77,6 +78,21 @@
 
         document.getElementById("total")
             .innerText = total || 0;
+
+        if (resultId) {
+            fetch("/api/results?studentId=" + localStorage.getItem("userId"))
+                .then(r => r.json())
+                .then(results => {
+                    const result = results.find(r => String(r.id) === resultId);
+                    if (result) {
+                        document.getElementById("score").innerText = result.score;
+                        document.getElementById("total").innerText = result.totalQuestions;
+                        const status = document.getElementById("status");
+                        status.innerText = result.status === "PASS" ? "PASS • " + result.percentage.toFixed(1) + "% — Great work!" : "FAIL • " + result.percentage.toFixed(1) + "% — Keep practicing and try again.";
+                        status.style.color = result.status === "PASS" ? "#16803c" : "#c62828";
+                    }
+                });
+        }
 
 
         function goToDashboard() {

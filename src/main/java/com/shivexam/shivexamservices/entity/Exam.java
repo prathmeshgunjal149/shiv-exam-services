@@ -20,6 +20,11 @@ public class Exam {
 
     private Long subjectId;
 
+    private Long teacherId;
+
+    /** Percentage required to pass this exam. */
+    private int passPercentage = 40;
+
     public Exam() {
     }
 
@@ -62,4 +67,10 @@ public class Exam {
     public void setSubjectId(Long subjectId) {
         this.subjectId = subjectId;
     }
+
+    public Long getTeacherId() { return teacherId; }
+    public void setTeacherId(Long teacherId) { this.teacherId = teacherId; }
+
+    public int getPassPercentage() { return passPercentage; }
+    public void setPassPercentage(int passPercentage) { this.passPercentage = passPercentage; }
 }

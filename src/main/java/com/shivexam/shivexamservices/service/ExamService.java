@@ -23,4 +23,12 @@ public class ExamService {
     public List<Exam> getAllExams() {
         return examRepository.findAll();
     }
+
+    public List<Exam> getExamsByTeacherId(Long teacherId) {
+        return examRepository.findByTeacherId(teacherId);
+    }
+
+    public Exam getExam(Long id) {
+        return examRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Exam not found"));
+    }
 }

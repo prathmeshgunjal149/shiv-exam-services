@@ -3,6 +3,7 @@ package com.shivexam.shivexamservices.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.shivexam.shivexamservices.entity.Teacher;
 import com.shivexam.shivexamservices.repository.TeacherRepository;
@@ -11,9 +12,11 @@ import com.shivexam.shivexamservices.repository.TeacherRepository;
 public class TeacherService {
 
     private final TeacherRepository teacherRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public TeacherService(TeacherRepository teacherRepository) {
+    public TeacherService(TeacherRepository teacherRepository, PasswordEncoder passwordEncoder) {
         this.teacherRepository = teacherRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Teacher createTeacher(Teacher teacher) {
@@ -22,6 +25,7 @@ public class TeacherService {
             throw new RuntimeException("Teacher email already exists");
         }
 
+        teacher.setPassword(passwordEncoder.encode(teacher.getPassword()));
         return teacherRepository.save(teacher);
     }
 
@@ -56,7 +60,7 @@ public class TeacherService {
         }
 
 
-        if (!teacher.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, teacher.getPassword())) {
 
             throw new RuntimeException(
                     "Invalid password"

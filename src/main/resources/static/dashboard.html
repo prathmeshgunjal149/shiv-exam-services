@@ -32,6 +32,10 @@
                 <p>
                     Welcome to your Student Dashboard.
                 </p>
+
+                <p style="margin-top: 12px;">
+                    <a href="/result-history.html">View my result history</a>
+                </p>
             </div>
 
             <button class="logout-btn" onclick="logout()">
@@ -83,15 +87,12 @@
 
             try {
 
-                const response =
-                    await fetch("/api/exams");
-
-                if (!response.ok) {
-                    throw new Error("Failed to load exams");
-                }
-
-                const exams =
-                    await response.json();
+                const studentId = localStorage.getItem("userId");
+                if (!studentId) { window.location.href = "/login.html"; return; }
+                const assignmentResponse = await fetch("/api/assignments?studentId=" + studentId);
+                if (!assignmentResponse.ok) throw new Error("Failed to load assigned exams");
+                const assignments = await assignmentResponse.json();
+                const exams = await Promise.all(assignments.map(a => fetch("/api/exams/" + a.examId).then(r => r.json())));
 
                 examContainer.innerHTML = "";
 
@@ -100,7 +101,7 @@
                 if (exams.length === 0) {
 
                     examContainer.innerHTML =
-                        "<p>No exams available.</p>";
+                        "<p>No exams have been assigned to you yet.</p>";
 
                     return;
                 }
